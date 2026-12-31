@@ -1,0 +1,32 @@
+name: Publish verified library files
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        volume: [voice, books, woodcuts, relief, streets, views]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: wujikei/kotonoha-shoin
+          ref: android-v1.3.0
+          path: source
+          persist-credentials: false
+      - name: Unpack and check originals
+        working-directory: source
+        run: python ../media.py ${{ matrix.volume }}
+      - name: Publish a static media tree
+        env:
+          VOLUME: ${{ matrix.volume }}
+        run: |
+          git config user.name wujikei
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add -f static
+          t=$(git write-tree --prefix=static/)
+          c=$(git commit-tree "$t" -m "Original $VOLUME files from android-v1.3.0")
+          git push origin "$c:refs/heads/v1-$VOLUME"
