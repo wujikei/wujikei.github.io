@@ -11,6 +11,7 @@ def fetch(pack):
     with zipfile.ZipFile(io.BytesIO(data)) as z:
         for rel,size,digest in pack['files']:
             assert not rel.startswith('/') and '..' not in rel
+            if core and not local(rel):continue
             buf=z.read(rel)
             assert len(buf)==size and hashlib.sha256(buf).hexdigest()==digest
             dst=Path('public' if core else '../static')/rel
@@ -18,6 +19,19 @@ def fetch(pack):
             dst.write_bytes(buf)
     print('Checked',name,flush=True)
 core=sys.argv[1]=='pages'
-groups=['exhibits','relief','voice'] if core else sys.argv[1:]
+groups=['exhibits','relief','voice','streets','books'] if core else sys.argv[1:]
+if core:
+    def read(name):
+        return json.loads(Path('src/data/'+name+'.json').read_bytes())
+    voices=set(read('speech').values())
+    for parts in read('lessonClips').values(): voices.update(parts)
+    for title in ['lanternAudio','yamanashiAudio']:
+        voices.update(track['voice']for track in read(title))
+    def local(path):
+        if path.startswith('voices/'): return Path(path).stem in voices
+        if path.startswith('facsimile/bunsho/'): return path.endswith('/001.jpg')
+        if path.startswith('atlas/streets/'): return int(path.split('/')[2])<2
+        return '/12/' not in path
+    print('Local audio:', len(voices), flush=True)
 with ThreadPoolExecutor(max_workers=4) as pool:
     list(pool.map(fetch,[p for k in groups for p in catalog[k]]))
