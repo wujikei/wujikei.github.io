@@ -1,0 +1,12 @@
+# 言の葉・書院
+
+[进入书院](https://wujikei.github.io/) · [学习网站和 Android 源码](https://github.com/wujikei/kotonoha-shoin) · [图版出处](https://github.com/wujikei/kotonoha-shoin/blob/main/图版与底本.md)
+
+这是网站的发布仓库。只取发布脚本：`git clone --single-branch --branch main https://github.com/wujikei/wujikei.github.io.git`。
+
+- `site.yml` 手动构建书院主分支和经过 SHA-256 核验的常用原件，发布到 GitHub Pages。
+- `v1-voice`、`v1-relief`、`v1-streets`、`v1-books`、`v1-views`、`v1-woodcuts` 是只存对应静态文件的发布分支，不合并到主分支。它们由 `library.yml` 按主工程 android-v1.3.0 的清单生成。若原件变更，另建版本并核验后再改源码中的引用。
+- 主工程在本地运行时直接用完整原件目录，不需要这些分支。
+- 个人学习进度只在浏览器或设备里保存。切换在线版、本地版与安卓版时，请在设置导出与导入学习记录。
+
+© wujikei，原创内容保留所有权利。第三方资料按各自原许可使用。
