@@ -1,0 +1,19 @@
+name: Mirror the optional reader model
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify upstream files and split for raw downloads
+        run: python reader-model.py
+      - name: Publish immutable weight parts
+        run: |
+          git config user.name wujikei
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add -f static
+          t=$(git write-tree --prefix=static/)
+          c=$(git commit-tree "$t" -m 'Qwen3-TTS 0.6B Base browser bundle (fusorlabs q7 5b70db4)')
+          git push origin "$c:refs/heads/reader-5b70db4"

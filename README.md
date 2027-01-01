@@ -6,7 +6,8 @@
 
 - `site.yml` 手动构建书院主分支和经过 SHA-256 核验的常用原件，发布到 GitHub Pages。
 - `v1-voice`、`v1-relief`、`v1-streets`、`v1-books`、`v1-views`、`v1-woodcuts` 是只存对应静态文件的发布分支，不合并到主分支。它们由 `library.yml` 按主工程 android-v1.3.0 的清单生成。若原件变更，另建版本并核验后再改源码中的引用。
-- 主工程在本地运行时直接用完整原件目录，不需要这些分支。
+- 主工程在本地运行时直接用完整原件目录，不需要上述分支。
+- `reader-5b70db4` 是自选的长篇朗读模型镜像，独立于教学录音。手动执行 `reader.yml` 后，`reader-model.py` 按清单核对 Fusor 的 Qwen3-TTS 0.6B Base 网页模型，将大文件按 16 MiB 分片，不改变内容。可用 `python reader-model.py /path/to/verified/model` 直接从本地复建。模型许可和上游说明保留在分支中。
 - 个人学习进度只在浏览器或设备里保存。切换在线版、本地版与安卓版时，请在设置导出与导入学习记录。
 
 © wujikei，原创内容保留所有权利。第三方资料按各自原许可使用。
