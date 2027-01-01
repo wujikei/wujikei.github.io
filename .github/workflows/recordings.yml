@@ -1,0 +1,52 @@
+name: Publish a verified recording volume
+on:
+  workflow_dispatch:
+    inputs:
+      volume:
+        description: Recording volume
+        required: true
+        type: choice
+        options: [voice, dict-a, dict-k, dict-s, dict-t, dict-n, dict-h, dict-m, dict-r]
+      source:
+        description: Source revision with the matching media-lock.json
+        required: true
+        default: main
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      VOLUME: ${{ inputs.volume }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: wujikei/kotonoha-shoin
+          ref: ${{ inputs.source }}
+          path: source
+          persist-credentials: false
+      - name: Verify the GitHub release against the source catalog
+        working-directory: source
+        run: |
+          git rev-parse HEAD
+          python ../media.py "$VOLUME"
+      - name: Make lossless audio for the remote words
+        if: inputs.volume == 'voice'
+        run: |
+          command -v flac || (sudo apt-get update && sudo apt-get install -y flac)
+          find static/voices -name '*.wav' -print0 | xargs -0 -n 100 -P 3 flac -V -8 --silent --no-padding --no-seektable -b 1152
+      - name: Publish the static audio tree
+        run: |
+          git config user.name wujikei
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          if [ "$VOLUME" = voice ]; then
+            branch=v2-voice
+            git add -f -- 'static/voices/*.flac'
+          else
+            branch="v1-$VOLUME"
+            git add -f -- static/diction
+          fi
+          t=$(git write-tree --prefix=static/)
+          c=$(git commit-tree "$t" -m "HachiMic $VOLUME from $(git -C source rev-parse HEAD)")
+          git push origin "$c:refs/heads/$branch"
