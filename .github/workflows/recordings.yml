@@ -6,7 +6,7 @@ on:
         description: Recording volume
         required: true
         type: choice
-        options: [voice, dict-a, dict-k, dict-s, dict-t, dict-n, dict-h, dict-m, dict-r]
+        options: [voice, dict-a, dict-k, dict-s, dict-t, dict-n, dict-h, dict-m, dict-r, dict-x]
       source:
         description: Source revision with the matching media-lock.json
         required: true
@@ -48,5 +48,10 @@ jobs:
             git add -f -- static/diction
           fi
           t=$(git write-tree --prefix=static/)
-          c=$(git commit-tree "$t" -m "HachiMic $VOLUME from $(git -C source rev-parse HEAD)")
+          previous=()
+          if git ls-remote --exit-code origin "refs/heads/$branch" >/dev/null; then
+            git fetch --filter=blob:none --depth=1 origin "$branch"
+            previous=(-p FETCH_HEAD)
+          fi
+          c=$(git commit-tree "$t" "${previous[@]}" -m "HachiMic $VOLUME from $(git -C source rev-parse HEAD)")
           git push origin "$c:refs/heads/$branch"
