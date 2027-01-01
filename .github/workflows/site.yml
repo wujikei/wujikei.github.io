@@ -1,6 +1,8 @@
 name: Publish Shoin
 on: workflow_dispatch
+concurrency: shoin-site
 permissions:
+  actions: read
   contents: read
   pages: write
   id-token: write
@@ -29,6 +31,28 @@ jobs:
           npm run build
           command -v flac || (sudo apt-get update && sudo apt-get install -y flac)
           find dist/voices -name '*.wav' -print0 | xargs -0 -n 100 -P 3 flac -V -8 --silent --no-padding --seekpoint=1s -b 1152 --delete-input-file
+      - uses: actions/upload-artifact@v7
+        with:
+          name: shell
+          path: source/dist/assets/
+          retention-days: 30
+          if-no-files-found: error
+          overwrite: true
+      - name: Keep lazy routes usable in tabs opened before deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          runs=$(gh run list -w site.yml -b main -s success -L 2 --json databaseId -q '.[].databaseId')
+          for run in $runs; do
+            shell=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/artifacts" -q '.artifacts[] | select(.name=="shell" and (.expired|not)) | .id')
+            if [ -n "$shell" ]; then
+              gh run download "$run" -n shell -D "old-$run"
+              cp -an "old-$run/." source/dist/assets/
+              echo "Included back issues from $run"
+            fi
+          done
+          cd source
+          git rev-parse HEAD > dist/edition.txt
           du -sh dist
           test "$(du -sb dist | cut -f1)" -lt 1000000000
       - uses: actions/upload-pages-artifact@v4

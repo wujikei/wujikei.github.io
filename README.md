@@ -4,7 +4,7 @@
 
 这是网站的发布仓库。只取发布脚本：`git clone --single-branch --branch main https://github.com/wujikei/wujikei.github.io.git`。
 
-- `site.yml` 手动构建书院主分支和经过 SHA-256 核验的常用原件，发布到 GitHub Pages。
+- `site.yml` 手动构建书院主分支和经过 SHA-256 核验的常用原件，发布到 GitHub Pages。另存当期的散列脚本和样式，并把最近两次成功发布的资源包含在站点内，避免用户打开旧页面后点进新章节时找不到文件。`/edition.txt` 为实际构建的源码提交号。
 - `v1-voice`、`v1-relief`、`v1-streets`、`v1-exhibits`、`v1-books`、`v1-views`、`v1-woodcuts` 是只存对应静态文件的发布分支，不合并到主分支。它们由 `library.yml` 按主工程 android-v1.3.0 的清单逐卷生成。人物图版从 exhibits 取；教学与封面版画随页面发布。打开城镇街景时，`venue-cells.py` 提供同一地名表的空间分区，不必为了几个路口下载整份县志。若原件变更，另建版本并核验后再改源码中的引用。
 - `recordings.yml` 手动取主库中指定版本的录音清单，逐包、逐文件校验。教学 WAV 用 FLAC 的校验模式无损生成 `v2-voice`，并为不支持 FLAC 的浏览器保留核心课文、五十音与伴读的原始 WAV；`v1-dict-*` 按词典音行直接沿用源包的可寻址音频块。要更新语音请新建版本，不要改动已引用的分支。
 - 主工程在本地运行时直接用完整原件目录，不需要上述分支。
