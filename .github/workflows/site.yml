@@ -27,6 +27,8 @@ jobs:
           npm ci --no-audit --no-fund
           python ../media.py pages
           npm run build
+          command -v flac || (sudo apt-get update && sudo apt-get install -y flac)
+          find dist/voices -name '*.wav' -print0 | xargs -0 -n 100 -P 3 flac -V -8 --silent --no-padding --seekpoint=1s -b 1152 --delete-input-file
           du -sh dist
           test "$(du -sb dist | cut -f1)" -lt 1000000000
       - uses: actions/upload-pages-artifact@v4

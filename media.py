@@ -21,13 +21,16 @@ def fetch(pack):
     print('Checked',name,flush=True)
 core=sys.argv[1]=='pages'
 groups=['exhibits','relief','voice','streets','books'] if core else sys.argv[1:]
-if core:
+if core or 'voice' in groups:
     def read(name):
         return json.loads(Path('src/data/'+name+'.json').read_bytes())
     voices=set(read('speech').values())
     for parts in read('lessonClips').values(): voices.update(parts)
     for title in ['lanternAudio','yamanashiAudio']:
         voices.update(track['voice']for track in read(title))
+    if not core:
+        Path('.work').mkdir(exist_ok=True)
+        Path('.work/wave-mirror').write_text(''.join('static/voices/'+stem+'.wav\n' for stem in sorted(voices)))
     def local(path):
         if path.startswith('voices/'): return Path(path).stem in voices
         if path.startswith('atlas/people/'): return False
