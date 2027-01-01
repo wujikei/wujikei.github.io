@@ -6,7 +6,7 @@ on:
         description: Recording volume
         required: true
         type: choice
-        options: [voice, dict-a, dict-k, dict-s, dict-t, dict-n, dict-h, dict-m, dict-r, dict-x]
+        options: [voice, dict-a, dict-k, dict-s, dict-t, dict-n, dict-h, dict-m, dict-r, dict-x, tales-first, tales-folk, tales-fairy, tales-train]
       source:
         description: Source revision with the matching media-lock.json
         required: true
@@ -44,6 +44,9 @@ jobs:
             branch=v2-voice
             git add -f -- 'static/voices/*.flac'
             git add -f --pathspec-from-file=source/.work/wave-mirror
+          elif [[ "$VOLUME" == tales-* ]]; then
+            branch="v1-$VOLUME"
+            git add -f -- static/recitals
           else
             branch="v1-$VOLUME"
             git add -f -- static/diction
