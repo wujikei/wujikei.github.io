@@ -11,7 +11,7 @@ def fetch(pack):
     with zipfile.ZipFile(io.BytesIO(data)) as z:
         for rel,size,digest in pack['files']:
             assert not rel.startswith('/') and '..' not in rel
-            centre=core and rel.startswith('atlas/streets/3/')
+            centre=core and rel.startswith(('atlas/streets/3/', 'atlas/streets/2/'))
             if core and not (centre or local(rel)):continue
             buf=z.read(rel)
             assert len(buf)==size and hashlib.sha256(buf).hexdigest()==digest
