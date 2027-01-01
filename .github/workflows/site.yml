@@ -52,7 +52,9 @@ jobs:
             fi
           done
           cd source
-          git rev-parse HEAD > dist/edition.txt
+          revision=$(git rev-parse HEAD)
+          echo "$revision" > dist/edition.txt
+          sed -i "s|<head>|<head><meta name='shoin-edition' content='$revision'>|" dist/index.html
           du -sh dist
           test "$(du -sb dist | cut -f1)" -lt 1000000000
       - uses: actions/upload-pages-artifact@v4
