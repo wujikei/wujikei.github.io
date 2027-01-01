@@ -11,10 +11,11 @@ def fetch(pack):
     with zipfile.ZipFile(io.BytesIO(data)) as z:
         for rel,size,digest in pack['files']:
             assert not rel.startswith('/') and '..' not in rel
-            if core and not local(rel):continue
+            centre=core and rel.startswith('atlas/streets/3/')
+            if core and not (centre or local(rel)):continue
             buf=z.read(rel)
             assert len(buf)==size and hashlib.sha256(buf).hexdigest()==digest
-            dst=Path('public' if core else '../static')/rel
+            dst=Path('.work/street-source' if centre else 'public' if core else '../static')/rel
             dst.parent.mkdir(parents=True,exist_ok=True)
             dst.write_bytes(buf)
     print('Checked',name,flush=True)
@@ -30,8 +31,12 @@ if core:
     def local(path):
         if path.startswith('voices/'): return Path(path).stem in voices
         if path.startswith('facsimile/bunsho/'): return path.endswith('/001.jpg')
+        if path.startswith('facsimile/e-'): return path.endswith(('/001.jpg','/002.jpg'))
         if path.startswith('atlas/streets/'): return int(path.split('/')[2])<2
         return '/12/' not in path
     print('Local audio:', len(voices), flush=True)
 with ThreadPoolExecutor(max_workers=4) as pool:
     list(pool.map(fetch,[p for k in groups for p in catalog[k]]))
+if core:
+    subprocess.run([sys.executable, 'scripts/atlas/city-arrival.py', '--source', '.work/street-source/atlas/streets',
+                    '--output', 'public/atlas/arrival'], check=True)
