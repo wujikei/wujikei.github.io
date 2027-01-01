@@ -1,14 +1,19 @@
 name: Publish verified library files
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      volume:
+        description: Original media volume from android-v1.3.0
+        type: choice
+        required: true
+        options: [exhibits, voice, books, woodcuts, relief, streets, views]
 permissions:
   contents: write
 jobs:
   prepare:
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        volume: [voice, books, woodcuts, relief, streets, views]
+    env:
+      VOLUME: ${{ inputs.volume }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
@@ -19,14 +24,18 @@ jobs:
           persist-credentials: false
       - name: Unpack and check originals
         working-directory: source
-        run: python ../media.py ${{ matrix.volume }}
+        run: python ../media.py "$VOLUME"
       - name: Publish a static media tree
-        env:
-          VOLUME: ${{ matrix.volume }}
         run: |
           git config user.name wujikei
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
           git add -f static
           t=$(git write-tree --prefix=static/)
-          c=$(git commit-tree "$t" -m "Original $VOLUME files from android-v1.3.0")
-          git push origin "$c:refs/heads/v1-$VOLUME"
+          branch="v1-$VOLUME"
+          if git ls-remote --exit-code origin "refs/heads/$branch" >/dev/null; then
+            git fetch --no-tags --filter=blob:none --depth=1 origin "$branch"
+            test "$(git rev-parse FETCH_HEAD^{tree})" = "$t"
+          else
+            c=$(git commit-tree "$t" -m "Original $VOLUME files from android-v1.3.0")
+            git push origin "$c:refs/heads/$branch"
+          fi
