@@ -30,6 +30,7 @@ if core:
         voices.update(track['voice']for track in read(title))
     def local(path):
         if path.startswith('voices/'): return Path(path).stem in voices
+        if path.startswith('atlas/people/'): return False
         if path.startswith('facsimile/bunsho/'): return path.endswith('/001.jpg')
         if path.startswith('facsimile/e-'): return path.endswith(('/001.jpg','/002.jpg'))
         if path.startswith('atlas/streets/'): return int(path.split('/')[2])<2
@@ -40,3 +41,4 @@ with ThreadPoolExecutor(max_workers=4) as pool:
 if core:
     subprocess.run([sys.executable, 'scripts/atlas/city-arrival.py', '--source', '.work/street-source/atlas/streets',
                     '--output', 'public/atlas/arrival'], check=True)
+    subprocess.run([sys.executable, 'scripts/atlas/venue-cells.py', '--output', 'public/atlas/venue-cells'], check=True)
